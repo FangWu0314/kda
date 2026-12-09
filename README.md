@@ -9,6 +9,7 @@ This repository documents an early research prototype and remains under active d
 | Path | Purpose |
 |---|---|
 | `docs/agent-flow.md` | Minimal end-to-end KDA workflow. |
+| `scripts/source_variants.py` | Source-edit variants for ablations and candidates (see `docs/agent-flow.md`). |
 | `prompts/README.md` | How to use prompt templates. |
 | `prompts/basic-flow.md` | Generic starter prompt for a new task. |
 | `CLAUDE.md` | Repository-facing agent instructions. |
@@ -29,6 +30,7 @@ mkdir -p ~/.claude/skills
 ln -s "$(pwd)/skills/ncu-report-skill" ~/.claude/skills/ncu-report-skill
 ln -s "$(pwd)/skills/KernelWiki" ~/.claude/skills/KernelWiki
 ln -s "$(pwd)/skills/IKET-skill" ~/.claude/skills/IKET-skill
+ln -s "$(pwd)/skills/bench-method" ~/.claude/skills/bench-method
 
 # or clone the independently licensed ncu skill directly
 mkdir -p ~/.claude/skills && cd ~/.claude/skills

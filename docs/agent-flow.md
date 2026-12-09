@@ -20,6 +20,51 @@ MLSys-style benchmark work is one possible application of this loop. The same fl
 8. Record evidence and decide whether to keep, revise, or reject the candidate.
 9. Repeat until the promotion criteria are met or the remaining blockers are explicit.
 
+## Gathering Evidence
+
+Before implementing a candidate, measure how much it can gain.
+
+- **Ablation bound.** Write an ablation that removes the work the candidate
+  would shrink: skip a load, a mask, an arithmetic phase, a follow-up kernel.
+  Its output is wrong; only its time matters. Time it against the baseline in
+  the same process, with the task's measurement protocol. The gain of the
+  ablation bounds the gain of any candidate aimed at that work.
+- **Decide from the bound.** Implement a candidate only when its bound clearly
+  exceeds the promotion threshold. Record the bound with the candidate and,
+  later, the gain it reached. A small bound stops a line of work early; a
+  candidate that reaches most of its bound is done.
+- **Read bounds with care.** Removing work also removes what it shared: cache
+  and memory traffic, power and clock, issue slots of other warps. When two
+  loops limit the same pipeline, removing one shows only the slack before the
+  other binds; ablate both to see the joint bound.
+- **Localize first when the bound is unclear.** Use a profiler or in-kernel
+  timestamps (IKET skill; its lightweight mode for tightly scheduled
+  warp-specialized kernels) under the same protocol as the benchmark, and an
+  instruction count of the phase in the compiled code to size it before
+  ablating it.
+
+## Validating a Candidate
+
+Keep the checked-in source as the baseline and express every candidate and
+ablation as a source variant.
+
+- **Variants as edits.** A named edit is a list of [old, new] text pairs, each
+  matching exactly once, applied to the current baseline
+  ([`scripts/source_variants.py`](../scripts/source_variants.py)). Variants
+  compose by name (`base+edit_a+edit_b`) and are written into `runs/`, never
+  over the baseline. An edit that no longer applies fails loudly instead of
+  silently testing something else.
+- **Same-process A/B.** Build the baseline and all variants in one process,
+  feed them the same inputs, check each candidate's output against the
+  baseline (bitwise when the arithmetic is meant to be unchanged, otherwise
+  the contract's tolerance), and time them interleaved (bench-method skill).
+  Ablations are timed, not checked.
+- **Promote the tested file.** Copy the variant source that passed into the
+  tree verbatim (formatting changes only), rerun the validation command on the
+  promoted tree, and, when the toolchain allows, compare its compiled code with
+  the tested variant's. Then retire or rewrite the edits written against the
+  old text.
+
 ## Task Contract
 
 Each task should state:

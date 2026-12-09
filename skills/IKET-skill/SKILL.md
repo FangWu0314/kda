@@ -52,6 +52,20 @@ decode, Perfetto view. Background and format differences are in
 To try the export without a GPU, use `$SKILL_DIR/assets/example-events.json`
 as the input. It contains synthetic events.
 
+## Lightweight Mode
+
+The recorder costs a 32-byte record and a counter update per event. In a
+tightly scheduled, warp-specialized kernel that can change the timing enough
+to hide the effect being measured; compare the plain and the instrumented
+time first. When the recorder distorts the kernel, when the question needs
+per-iteration timing over hundreds of iterations on every CTA, or when only a
+loop's steady-state rate is needed, use
+[lightweight stamps](references/lightweight-stamps.md): a fixed
+`[cta][slot][iteration]` table of 32-bit `%globaltimer_lo` values written by
+one lane, generated into a copy of the kernel, analyzed with small scripts.
+Its two-stamp mode measures the steady state of a loop without the prologue,
+pipeline fill and drain, and epilogue.
+
 ## Measurement Rules
 
 1. **Completion is observed at the kernel's existing wait.** An issue call
